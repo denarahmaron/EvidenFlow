@@ -1,267 +1,687 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BAST Foto Automation</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg:#0f1117; --card:#181c27; --card2:#1e2333; --border:#262d3f;
-  --accent:#5b8def; --green:#3ecf8e; --red:#f54b5e; --text:#dde3f0; --muted:#5c6685;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh;}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BAST Foto Automation</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1117;
+        --card: #181c27;
+        --card2: #1e2333;
+        --border: #262d3f;
+        --accent: #5b8def;
+        --green: #3ecf8e;
+        --red: #f54b5e;
+        --text: #dde3f0;
+        --muted: #5c6685;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Mono", monospace;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
 
-/* ── TOP BAR ── */
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:14px 28px;border-bottom:1px solid var(--border);
-  background:var(--card);position:sticky;top:0;z-index:100;gap:16px;
-}
-.brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;color:var(--accent);white-space:nowrap;}
-.brand span{color:var(--muted);font-weight:400;font-size:0.72rem;margin-left:10px;font-family:'DM Mono',monospace;}
-.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+      /* ── TOP BAR ── */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 28px;
+        border-bottom: 1px solid var(--border);
+        background: var(--card);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        gap: 16px;
+      }
+      .brand {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--accent);
+        white-space: nowrap;
+      }
+      .brand span {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.72rem;
+        margin-left: 10px;
+        font-family: "DM Mono", monospace;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
 
-.upload-docx-btn{
-  display:flex;align-items:center;gap:8px;
-  padding:9px 20px;border-radius:9px;cursor:pointer;
-  font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;
-  background:var(--accent);border:none;color:white;transition:all .2s;white-space:nowrap;
-}
-.upload-docx-btn:hover{background:#729bf5;transform:translateY(-1px);}
+      .upload-docx-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 20px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-family: "Syne", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--accent);
+        border: none;
+        color: white;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .upload-docx-btn:hover {
+        background: #729bf5;
+        transform: translateY(-1px);
+      }
 
-.docx-loaded-info{
-  display:flex;align-items:center;gap:8px;
-  padding:8px 16px;border-radius:9px;
-  background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.3);
-  font-size:0.72rem;color:var(--green);white-space:nowrap;
-}
-.docx-loaded-info .change-link{
-  font-size:0.65rem;color:var(--muted);cursor:pointer;text-decoration:underline;margin-left:4px;
-}
-.docx-loaded-info .change-link:hover{color:var(--accent);}
+      .docx-loaded-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 9px;
+        background: rgba(62, 207, 142, 0.08);
+        border: 1px solid rgba(62, 207, 142, 0.3);
+        font-size: 0.72rem;
+        color: var(--green);
+        white-space: nowrap;
+      }
+      .docx-loaded-info .change-link {
+        font-size: 0.65rem;
+        color: var(--muted);
+        cursor: pointer;
+        text-decoration: underline;
+        margin-left: 4px;
+      }
+      .docx-loaded-info .change-link:hover {
+        color: var(--accent);
+      }
 
-.dl-btn{
-  display:flex;align-items:center;gap:7px;
-  padding:9px 20px;border-radius:9px;cursor:pointer;
-  font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;
-  background:var(--card2);border:1px solid var(--border);color:var(--muted);
-  transition:all .2s;white-space:nowrap;
-}
-.dl-btn.ready{background:var(--green);border-color:var(--green);color:#0f1117;}
-.dl-btn.ready:hover{filter:brightness(1.1);transform:translateY(-1px);}
-.dl-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+      .dl-btn {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 20px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-family: "Syne", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+      .dl-btn.ready {
+        background: var(--green);
+        border-color: var(--green);
+        color: #0f1117;
+      }
+      .dl-btn.ready:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+      .dl-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+      }
 
-/* ── LAYOUT ── */
-.main{display:flex;height:calc(100vh - 57px);}
+      /* ── LAYOUT ── */
+      .main {
+        display: flex;
+        height: calc(100vh - 57px);
+      }
 
-/* ── UPLOAD SCREEN ── */
-.upload-screen{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:60px 40px;text-align:center;
-}
-.upload-screen .big-icon{font-size:4rem;margin-bottom:24px;opacity:.4;}
-.upload-screen h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:10px;}
-.upload-screen p{font-size:0.75rem;color:var(--muted);line-height:1.9;max-width:360px;margin-bottom:28px;}
+      /* ── UPLOAD SCREEN ── */
+      .upload-screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 40px;
+        text-align: center;
+      }
+      .upload-screen .big-icon {
+        font-size: 4rem;
+        margin-bottom: 24px;
+        opacity: 0.4;
+      }
+      .upload-screen h2 {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+      }
+      .upload-screen p {
+        font-size: 0.75rem;
+        color: var(--muted);
+        line-height: 1.9;
+        max-width: 360px;
+        margin-bottom: 28px;
+      }
 
-.drop-zone{
-  width:380px;padding:36px 28px;border-radius:14px;
-  border:2px dashed var(--border);background:var(--card);
-  cursor:pointer;transition:all .2s;text-align:center;
-}
-.drop-zone:hover,.drop-zone.drag{border-color:var(--accent);background:rgba(91,141,239,.06);}
-.drop-zone .dz-icon{font-size:2.2rem;margin-bottom:10px;}
-.drop-zone .dz-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:var(--accent);margin-bottom:6px;}
-.drop-zone .dz-sub{font-size:0.68rem;color:var(--muted);}
+      .drop-zone {
+        width: 380px;
+        padding: 36px 28px;
+        border-radius: 14px;
+        border: 2px dashed var(--border);
+        background: var(--card);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+      }
+      .drop-zone:hover,
+      .drop-zone.drag {
+        border-color: var(--accent);
+        background: rgba(91, 141, 239, 0.06);
+      }
+      .drop-zone .dz-icon {
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+      }
+      .drop-zone .dz-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+      .drop-zone .dz-sub {
+        font-size: 0.68rem;
+        color: var(--muted);
+      }
 
-/* ── SIDEBAR ── */
-.sidebar{
-  width:255px;flex-shrink:0;border-right:1px solid var(--border);
-  overflow-y:auto;background:var(--card);display:flex;flex-direction:column;
-}
-.sidebar::-webkit-scrollbar{width:3px;}
-.sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+      /* ── SIDEBAR ── */
+      .sidebar {
+        width: 255px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        background: var(--card);
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar::-webkit-scrollbar {
+        width: 3px;
+      }
+      .sidebar::-webkit-scrollbar-thumb {
+        background: var(--border);
+      }
 
-.sidebar-hd{
-  padding:12px 16px;font-family:'Syne',sans-serif;font-size:0.65rem;font-weight:700;
-  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
-  border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;
-  flex-shrink:0;
-}
-.badge{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:2px 9px;font-size:0.6rem;color:var(--muted);}
+      .sidebar-hd {
+        padding: 12px 16px;
+        font-family: "Syne", sans-serif;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .badge {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2px 9px;
+        font-size: 0.6rem;
+        color: var(--muted);
+      }
 
-.sec-item{
-  display:flex;align-items:center;gap:9px;padding:10px 14px;cursor:pointer;
-  border-left:3px solid transparent;transition:all .15s;
-}
-.sec-item:hover{background:rgba(255,255,255,.03);}
-.sec-item.active{background:rgba(91,141,239,.08);border-left-color:var(--accent);}
-.sec-item.done{border-left-color:var(--green);}
-.sec-num{font-size:0.58rem;color:var(--muted);width:18px;text-align:right;flex-shrink:0;}
-.sec-name{flex:1;font-size:0.7rem;line-height:1.3;}
-.sec-dots{display:flex;gap:3px;flex-shrink:0;flex-wrap:wrap;max-width:60px;justify-content:flex-end;}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--border);}
-.dot.on{background:var(--green);}
+      .sec-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 14px;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        transition: all 0.15s;
+      }
+      .sec-item:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .sec-item.active {
+        background: rgba(91, 141, 239, 0.08);
+        border-left-color: var(--accent);
+      }
+      .sec-item.done {
+        border-left-color: var(--green);
+      }
+      .sec-num {
+        font-size: 0.58rem;
+        color: var(--muted);
+        width: 18px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .sec-name {
+        flex: 1;
+        font-size: 0.7rem;
+        line-height: 1.3;
+      }
+      .sec-dots {
+        display: flex;
+        gap: 3px;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        max-width: 60px;
+        justify-content: flex-end;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--border);
+      }
+      .dot.on {
+        background: var(--green);
+      }
 
-/* ── CONTENT ── */
-.content{flex:1;min-width:0;overflow-y:auto;padding:0;}
-.content::-webkit-scrollbar{width:4px;}
-.content::-webkit-scrollbar-thumb{background:var(--border);}
+      /* ── CONTENT ── */
+      .content {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 0;
+      }
+      .content::-webkit-scrollbar {
+        width: 4px;
+      }
+      .content::-webkit-scrollbar-thumb {
+        background: var(--border);
+      }
 
-.welcome-sec{flex:1;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  height:100%;text-align:center;padding:60px 40px;
-}
-.welcome-sec .wi{font-size:3.5rem;margin-bottom:16px;opacity:.3;}
-.welcome-sec h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:6px;}
-.welcome-sec p{font-size:0.7rem;color:var(--muted);line-height:1.7;}
+      .welcome-sec {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        text-align: center;
+        padding: 60px 40px;
+      }
+      .welcome-sec .wi {
+        font-size: 3.5rem;
+        margin-bottom: 16px;
+        opacity: 0.3;
+      }
+      .welcome-sec h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .welcome-sec p {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.7;
+      }
 
-.photo-wrapper{padding:20px 24px;width:100%;}.sec-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-shrink:0;}
-.sec-hd h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;}
-.sec-hd .sub{font-size:0.65rem;color:var(--muted);margin-top:3px;}
-.bulk-btn{
-  display:flex;align-items:center;gap:6px;flex-shrink:0;
-  padding:8px 14px;border-radius:8px;cursor:pointer;
-  font-family:'Syne',sans-serif;font-size:0.7rem;font-weight:700;
-  background:var(--card2);border:1px solid var(--border);color:var(--text);transition:all .2s;
-}
-.bulk-btn:hover{border-color:var(--accent);color:var(--accent);}
+      .photo-wrapper {
+        padding: 20px 24px;
+        width: 100%;
+      }
+      .sec-hd {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        flex-shrink: 0;
+      }
+      .sec-hd h2 {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.15rem;
+      }
+      .sec-hd .sub {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .bulk-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        padding: 8px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: "Syne", sans-serif;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        transition: all 0.2s;
+      }
+      .bulk-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
 
-.photo-grid{display:grid;gap:12px;width:100%;min-width:0;}
-.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
-.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
-.cols-1{grid-template-columns:minmax(0,1fr);}
+      .photo-grid {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+      }
+      .cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cols-1 {
+        grid-template-columns: minmax(0, 1fr);
+      }
 
-.photo-slot{width:100%;
-  aspect-ratio:3/4;border-radius:10px;border:2px dashed var(--border);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
-  background:var(--card2);user-select:none;
-}
-.photo-slot:hover{border-color:var(--accent);background:rgba(91,141,239,.06);}
-.photo-slot.filled{border-style:solid;border-color:var(--green);}
-.slot-num{font-size:0.56rem;color:var(--muted);margin-bottom:5px;font-family:'Syne',sans-serif;font-weight:700;}
-.slot-icon{font-size:1.4rem;margin-bottom:4px;}
-.slot-cta{font-size:0.58rem;color:var(--accent);}
-.photo-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:8px;pointer-events:none;}
-.photo-ov{
-  position:absolute;inset:0;background:rgba(15,17,23,.72);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  opacity:0;transition:opacity .2s;border-radius:8px;pointer-events:none;
-}
-.photo-slot.filled:hover .photo-ov{opacity:1;}
-.photo-ov span{font-size:0.6rem;color:white;margin-top:4px;}
-.del-btn{
-  position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;
-  background:var(--red);border:none;color:white;font-size:0.7rem;cursor:pointer;
-  display:none;align-items:center;justify-content:center;z-index:5;
-}
-.photo-slot.filled:hover .del-btn{display:flex;}
+      .photo-slot {
+        width: 100%;
+        aspect-ratio: 3/4;
+        border-radius: 10px;
+        border: 2px dashed var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+        background: var(--card2);
+        user-select: none;
+      }
+      .photo-slot:hover {
+        border-color: var(--accent);
+        background: rgba(91, 141, 239, 0.06);
+      }
+      .photo-slot.filled {
+        border-style: solid;
+        border-color: var(--green);
+      }
+      .slot-num {
+        font-size: 0.56rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+      }
+      .slot-icon {
+        font-size: 1.4rem;
+        margin-bottom: 4px;
+      }
+      .slot-cta {
+        font-size: 0.58rem;
+        color: var(--accent);
+      }
+      .photo-slot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 8px;
+        pointer-events: none;
+      }
+      .photo-ov {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 17, 23, 0.72);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        border-radius: 8px;
+        pointer-events: none;
+      }
+      .photo-slot.filled:hover .photo-ov {
+        opacity: 1;
+      }
+      .photo-ov span {
+        font-size: 0.6rem;
+        color: white;
+        margin-top: 4px;
+      }
+      .del-btn {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--red);
+        border: none;
+        color: white;
+        font-size: 0.7rem;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+      }
+      .photo-slot.filled:hover .del-btn {
+        display: flex;
+      }
 
-/* ── PARSING SCREEN ── */
-.parsing-screen{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:16px;
-}
-.parsing-screen p{font-size:0.8rem;color:var(--muted);}
+      /* ── PARSING SCREEN ── */
+      .parsing-screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .parsing-screen p {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
 
-.spinner-lg{
-  width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);
-  border-radius:50%;animation:spin .7s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg);}}
+      .spinner-lg {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
 
-.spinner{
-  display:inline-block;width:13px;height:13px;
-  border:2px solid rgba(255,255,255,.3);border-top-color:white;
-  border-radius:50%;animation:spin .6s linear infinite;
-}
+      .spinner {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
 
-.toast{
-  position:fixed;bottom:24px;right:24px;z-index:999;
-  background:var(--card2);border:1px solid var(--border);border-radius:10px;
-  padding:12px 18px;font-size:0.72rem;color:var(--text);
-  transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px;
-}
-.toast.show{transform:translateY(0);opacity:1;}
-.toast.ok{border-color:var(--green);}
-.toast.err{border-color:var(--red);}
-</style>
-</head>
-<body>
-
-<!-- TOP BAR -->
-<div class="topbar">
-  <div class="brand">📸 BAST Foto Auto <span>Eviden · Peruri-SPPG</span></div>
-  <div class="topbar-right">
-    <!-- Before upload -->
-    <div id="beforeUpload">
-      <button class="upload-docx-btn" onclick="document.getElementById('docxFile').click()">
-        📄 Upload Template .docx
-      </button>
-    </div>
-    <!-- After upload -->
-    <div id="afterUpload" style="display:none;align-items:center;gap:10px;">
-      <div class="docx-loaded-info">
-        ✓ <span id="docxNameSpan">—</span>
-        <span class="change-link" onclick="resetAll()">Ganti file</span>
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 999;
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 0.72rem;
+        color: var(--text);
+        transform: translateY(80px);
+        opacity: 0;
+        transition: all 0.3s;
+        pointer-events: none;
+        max-width: 300px;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .toast.ok {
+        border-color: var(--green);
+      }
+      .toast.err {
+        border-color: var(--red);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="brand">
+        📸 BAST Foto Auto <span>Eviden · Peruri-SPPG -</span
+        ><span>devdenar@gmail.com</span>
       </div>
-      <button class="dl-btn" id="dlBtn" onclick="generateDocx()" disabled>⬇ Download .docx</button>
-    </div>
-    <input type="file" id="docxFile" accept=".docx" style="display:none">
-  </div>
-</div>
-
-<!-- MAIN -->
-<div class="main" id="mainArea">
-
-  <!-- UPLOAD SCREEN (shown before docx uploaded) -->
-  <div id="uploadScreen" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px;text-align:center;">
-    <div style="font-size:4rem;margin-bottom:24px;opacity:.4;">📄</div>
-    <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:10px;">Upload Template .docx Dulu</h2>
-    <p style="font-size:0.75rem;color:var(--muted);line-height:1.9;max-width:360px;margin-bottom:28px;">
-      Seksi foto akan otomatis terbaca dari file template Anda.<br>
-      Tidak perlu setup manual — upload, isi foto, download.
-    </p>
-    <div class="drop-zone" id="dropZone" onclick="document.getElementById('docxFile').click()">
-      <div class="dz-icon">📂</div>
-      <div class="dz-title">Pilih atau Drop file .docx</div>
-      <div class="dz-sub">Format BAST Peruri-SPPG<br>Seksi & slot foto akan otomatis terdeteksi</div>
-    </div>
-  </div>
-
-  <!-- PARSING SCREEN -->
-  <div id="parsingScreen" style="flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
-    <div class="spinner-lg"></div>
-    <p style="font-size:0.8rem;color:var(--muted);">Membaca struktur dokumen...</p>
-  </div>
-
-  <!-- SIDEBAR + CONTENT (shown after parse) -->
-  <div id="appLayout" style="display:none;width:100%;height:100%;">
-    <div style="display:flex;width:100%;height:100%;">
-      <div class="sidebar">
-        <div class="sidebar-hd">
-          Seksi Foto <div class="badge" id="totalBadge">0 / 0</div>
+      <div class="topbar-right">
+        <!-- Before upload -->
+        <div id="beforeUpload">
+          <button
+            class="upload-docx-btn"
+            onclick="document.getElementById('docxFile').click()"
+          >
+            📄 Upload Template .docx
+          </button>
         </div>
-        <div id="sidebarList"></div>
-      </div>
-      <div class="content" id="contentArea">
-        <div class="welcome-sec" id="welcomeSec">
-          <div class="wi">🖼️</div>
-          <h3>Pilih seksi dari daftar kiri</h3>
-          <p>Klik nama seksi lalu klik kotak foto untuk upload gambar.</p>
+        <!-- After upload -->
+        <div
+          id="afterUpload"
+          style="display: none; align-items: center; gap: 10px"
+        >
+          <div class="docx-loaded-info">
+            ✓ <span id="docxNameSpan">—</span>
+            <span class="change-link" onclick="resetAll()">Ganti file</span>
+          </div>
+          <button class="dl-btn" id="dlBtn" onclick="generateDocx()" disabled>
+            ⬇ Download .docx
+          </button>
         </div>
-        <div id="photoArea" style="display:none;"></div>
+        <input type="file" id="docxFile" accept=".docx" style="display: none" />
       </div>
     </div>
-  </div>
 
-</div>
+    <!-- MAIN -->
+    <div class="main" id="mainArea">
+      <!-- UPLOAD SCREEN (shown before docx uploaded) -->
+      <div
+        id="uploadScreen"
+        style="
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 60px 40px;
+          text-align: center;
+        "
+      >
+        <div style="font-size: 4rem; margin-bottom: 24px; opacity: 0.4">📄</div>
+        <h2
+          style="
+            font-family: &quot;Syne&quot;, sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+          "
+        >
+          Upload Template .docx Dulu
+        </h2>
+        <p
+          style="
+            font-size: 0.75rem;
+            color: var(--muted);
+            line-height: 1.9;
+            max-width: 360px;
+            margin-bottom: 28px;
+          "
+        >
+          Seksi foto akan otomatis terbaca dari file template Anda.<br />
+          Tidak perlu setup manual — upload, isi foto, download.
+        </p>
+        <div
+          class="drop-zone"
+          id="dropZone"
+          onclick="document.getElementById('docxFile').click()"
+        >
+          <div class="dz-icon">📂</div>
+          <div class="dz-title">Pilih atau Drop file .docx</div>
+          <div class="dz-sub">
+            Format BAST Peruri-SPPG<br />Seksi & slot foto akan otomatis
+            terdeteksi
+          </div>
+        </div>
+      </div>
 
-<div class="toast" id="toastEl"></div>
+      <!-- PARSING SCREEN -->
+      <div
+        id="parsingScreen"
+        style="
+          flex: 1;
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+        "
+      >
+        <div class="spinner-lg"></div>
+        <p style="font-size: 0.8rem; color: var(--muted)">
+          Membaca struktur dokumen...
+        </p>
+      </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="app.js"></script>
-</body>
+      <!-- SIDEBAR + CONTENT (shown after parse) -->
+      <div id="appLayout" style="display: none; width: 100%; height: 100%">
+        <div style="display: flex; width: 100%; height: 100%">
+          <div class="sidebar">
+            <div class="sidebar-hd">
+              Seksi Foto
+              <div class="badge" id="totalBadge">0 / 0</div>
+            </div>
+            <div id="sidebarList"></div>
+          </div>
+          <div class="content" id="contentArea">
+            <div class="welcome-sec" id="welcomeSec">
+              <div class="wi">🖼️</div>
+              <h3>Pilih seksi dari daftar kiri</h3>
+              <p>Klik nama seksi lalu klik kotak foto untuk upload gambar.</p>
+            </div>
+            <div id="photoArea" style="display: none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
