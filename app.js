@@ -161,7 +161,6 @@ async function parseExcelSections(buf) {
   
   if (data.length < 2) return [];
   
-  // Find header row - look for columns: No, Nama LOP, Eviden 1, Eviden 2, Eviden 3
   let headerRow = -1;
   let colIndices = { no: -1, namaLop: -1, eviden1: -1, eviden2: -1, eviden3: -1 };
   
@@ -173,12 +172,11 @@ async function parseExcelSections(buf) {
       const val = String(row[j] || '').toLowerCase().trim();
       if (val === 'no' || val === 'no.') colIndices.no = j;
       else if (val.includes('nama lop') || val === 'lop') colIndices.namaLop = j;
-      else if (val === 'eviden 1' || val === 'eviden1') colIndices.eviden1 = j;
-      else if (val === 'eviden 2' || val === 'eviden2') colIndices.eviden2 = j;
-      else if (val === 'eviden 3' || val === 'eviden3') colIndices.eviden3 = j;
+      else if (val.includes('before') || val === 'eviden 1' || val === 'eviden1') colIndices.eviden1 = j;
+      else if (val.includes('progress') || val === 'eviden 2' || val === 'eviden2') colIndices.eviden2 = j;
+      else if (val.includes('after') || val === 'eviden 3' || val === 'eviden3') colIndices.eviden3 = j;
     }
     
-    // Check if we found enough columns
     if (colIndices.namaLop >= 0 && colIndices.eviden1 >= 0) {
       headerRow = i;
       break;
@@ -186,15 +184,13 @@ async function parseExcelSections(buf) {
   }
   
   if (headerRow < 0) {
-    // Default: assume first row is header with columns: A=No, B=Nama LOP, C=Eviden1, D=Eviden2, E=Eviden3
     colIndices = { no: 0, namaLop: 1, eviden1: 2, eviden2: 3, eviden3: 4 };
     headerRow = 0;
   }
   
   const sections = [];
-  const slots = 3; // Eviden 1, 2, 3
+  const slots = 3;
   
-  // Parse data rows (skip header)
   for (let i = headerRow + 1; i < data.length; i++) {
     const row = data[i];
     if (!row) continue;
@@ -207,7 +203,8 @@ async function parseExcelSections(buf) {
       no: row[colIndices.no] || '',
       slots: slots,
       rowIndex: i,
-      colIndices: { ...colIndices }
+      colIndices: { ...colIndices },
+      excelRow: i + 2
     });
   }
   
@@ -412,7 +409,7 @@ async function generateExcel() {
   
   SECS.forEach((sec, si) => {
     const imgs = store[si] || [];
-    const rowIdx = sec.rowIndex + 1;
+    const rowIdx = sec.excelRow;
     const colIndices = sec.colIndices;
     
     imgs.forEach((img, slotIdx) => {
