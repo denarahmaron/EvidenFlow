@@ -1,6 +1,7 @@
 // ── STATE ────────────────────────────────────────────────────────────────────
 let docxBuf   = null;
 let docxName  = '';
+let fileType  = null;  // 'docx' atau 'xlsx'
 let SECS      = [];   // parsed from docx: [{name, slots, ti, si, cx, cy, emptyCells[]}]
 let store     = [];   // store[i] = array of null|{dataUrl,type}
 let activeSec = null;
@@ -20,7 +21,9 @@ dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
 dz.addEventListener('drop', async e => {
   e.preventDefault(); dz.classList.remove('drag');
   const f = e.dataTransfer.files[0];
-  if (!f || !f.name.endsWith('.docx')) { showToast('Harus file .docx!', 'err'); return; }
+  if (!f || (!f.name.endsWith('.docx') && !f.name.endsWith('.xlsx'))) { 
+    showToast('Harus file .docx atau .xlsx!', 'err'); return; 
+  }
   await loadDocx(f);
 });
 
@@ -33,9 +36,14 @@ async function loadDocx(file) {
   try {
     docxBuf  = await file.arrayBuffer();
     docxName = file.name;
+    fileType = file.name.endsWith('.xlsx') ? 'xlsx' : 'docx';
 
-    // Parse sections from docx
-    SECS  = await parseDocxSections(docxBuf);
+    // Parse sections based on file type
+    if (fileType === 'xlsx') {
+      SECS = await parseExcelSections(docxBuf);
+    } else {
+      SECS = await parseDocxSections(docxBuf);
+    }
     store = SECS.map(s => new Array(s.slots).fill(null));
     activeSec = null;
 
@@ -47,7 +55,8 @@ async function loadDocx(file) {
     document.getElementById('docxNameSpan').textContent    = file.name;
 
     buildSidebar();
-    showToast(`✅ ${SECS.length} seksi terdeteksi dari dokumen`, 'ok');
+    const label = fileType === 'xlsx' ? 'LOP' : 'seksi';
+    showToast(`✅ ${SECS.length} ${label} terdeteksi dari dokumen`, 'ok');
 
   } catch(err) {
     console.error(err);
@@ -58,7 +67,7 @@ async function loadDocx(file) {
 }
 
 function resetAll() {
-  docxBuf = null; docxName = ''; SECS = []; store = []; activeSec = null;
+  docxBuf = null; docxName = ''; fileType = null; SECS = []; store = []; activeSec = null;
   document.getElementById('uploadScreen').style.display   = 'flex';
   document.getElementById('parsingScreen').style.display  = 'none';
   document.getElementById('appLayout').style.display      = 'none';
@@ -144,6 +153,67 @@ async function parseDocxSections(buf) {
   return sections;
 }
 
+// ── PARSE EXCEL SECTIONS (LOP) ─────────────────────────────────────────────────
+async function parseExcelSections(buf) {
+  const wb = XLSX.read(buf, { type: 'array' });
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+  
+  if (data.length < 2) return [];
+  
+  // Find header row - look for columns: No, Nama LOP, Eviden 1, Eviden 2, Eviden 3
+  let headerRow = -1;
+  let colIndices = { no: -1, namaLop: -1, eviden1: -1, eviden2: -1, eviden3: -1 };
+  
+  for (let i = 0; i < Math.min(10, data.length); i++) {
+    const row = data[i];
+    if (!row) continue;
+    
+    for (let j = 0; j < row.length; j++) {
+      const val = String(row[j] || '').toLowerCase().trim();
+      if (val === 'no' || val === 'no.') colIndices.no = j;
+      else if (val.includes('nama lop') || val === 'lop') colIndices.namaLop = j;
+      else if (val === 'eviden 1' || val === 'eviden1') colIndices.eviden1 = j;
+      else if (val === 'eviden 2' || val === 'eviden2') colIndices.eviden2 = j;
+      else if (val === 'eviden 3' || val === 'eviden3') colIndices.eviden3 = j;
+    }
+    
+    // Check if we found enough columns
+    if (colIndices.namaLop >= 0 && colIndices.eviden1 >= 0) {
+      headerRow = i;
+      break;
+    }
+  }
+  
+  if (headerRow < 0) {
+    // Default: assume first row is header with columns: A=No, B=Nama LOP, C=Eviden1, D=Eviden2, E=Eviden3
+    colIndices = { no: 0, namaLop: 1, eviden1: 2, eviden2: 3, eviden3: 4 };
+    headerRow = 0;
+  }
+  
+  const sections = [];
+  const slots = 3; // Eviden 1, 2, 3
+  
+  // Parse data rows (skip header)
+  for (let i = headerRow + 1; i < data.length; i++) {
+    const row = data[i];
+    if (!row) continue;
+    
+    const namaLop = row[colIndices.namaLop];
+    if (!namaLop || String(namaLop).trim() === '') continue;
+    
+    sections.push({
+      name: String(namaLop).trim(),
+      no: row[colIndices.no] || '',
+      slots: slots,
+      rowIndex: i,
+      colIndices: { ...colIndices }
+    });
+  }
+  
+  return sections;
+}
+
 // ── SIDEBAR ──────────────────────────────────────────────────────────────────
 function buildSidebar() {
   const list = document.getElementById('sidebarList');
@@ -154,14 +224,22 @@ function buildSidebar() {
     el.className = 'sec-item' + (i===activeSec?' active':'') + (n===sec.slots&&n>0?' done':'');
     el.onclick = () => openSec(i);
     const dots = store[i].map(v=>`<div class="dot${v?' on':''}"></div>`).join('');
+    const displayName = fileType === 'xlsx' ? (sec.no ? `${sec.no}. ${sec.name}` : sec.name) : sec.name;
     el.innerHTML = `<div class="sec-num">${String(i+1).padStart(2,'0')}</div>
-      <div class="sec-name">${sec.name}</div>
+      <div class="sec-name">${displayName}</div>
       <div class="sec-dots">${dots}</div>`;
     list.appendChild(el);
   });
   const tot = SECS.reduce((a,s)=>a+s.slots,0);
   const fil = store.reduce((a,arr)=>a+arr.filter(Boolean).length,0);
-  document.getElementById('totalBadge').textContent = `${fil} / ${tot}`;
+  
+  // Update sidebar header based on file type
+  const sidebarHd = document.querySelector('.sidebar-hd');
+  if (sidebarHd) {
+    const label = fileType === 'xlsx' ? 'Daftar LOP' : 'Seksi Foto';
+    sidebarHd.innerHTML = `${label}<div class="badge" id="totalBadge">${fil} / ${tot}</div>`;
+  }
+  
   const dlBtn = document.getElementById('dlBtn');
   dlBtn.disabled = fil === 0;
   dlBtn.className = fil > 0 ? 'dl-btn ready' : 'dl-btn';
@@ -191,7 +269,8 @@ function renderPhotoArea(idx) {
   hd.className = 'sec-hd';
   const hdLeft = document.createElement('div');
   const n = imgs.filter(Boolean).length;
-  hdLeft.innerHTML = `<h2>${sec.name}</h2><div class="sub" id="secSub">${n} / ${sec.slots} foto terisi</div>`;
+  const title = fileType === 'xlsx' ? `${sec.no ? sec.no + '. ' : ''}${sec.name}` : sec.name;
+  hdLeft.innerHTML = `<h2>${title}</h2><div class="sub" id="secSub">${n} / ${sec.slots} evidens terisi</div>`;
   const bulkBtn = document.createElement('button');
   bulkBtn.className = 'bulk-btn';
   bulkBtn.innerHTML = '📁 Upload Semua';
@@ -226,7 +305,8 @@ function makeSlot(secIdx, slotIdx) {
     del.onclick = e => { e.stopPropagation(); delSlot(secIdx, slotIdx); };
     slot.appendChild(imgEl); slot.appendChild(ov); slot.appendChild(del);
   } else {
-    slot.innerHTML = `<div class="slot-num">FOTO ${slotIdx+1}</div>
+    const label = fileType === 'xlsx' ? `Eviden ${slotIdx + 1}` : `FOTO ${slotIdx + 1}`;
+    slot.innerHTML = `<div class="slot-num">${label}</div>
       <div class="slot-icon">📷</div>
       <div class="slot-cta">Klik untuk upload</div>`;
   }
@@ -239,7 +319,10 @@ function refreshSlot(secIdx, slotIdx) {
   if (old) old.replaceWith(makeSlot(secIdx, slotIdx));
   const n = store[secIdx].filter(Boolean).length;
   const sub = document.getElementById('secSub');
-  if (sub) sub.textContent = `${n} / ${SECS[secIdx].slots} foto terisi`;
+  if (sub) {
+    const unit = fileType === 'xlsx' ? 'evidens' : 'foto';
+    sub.textContent = `${n} / ${SECS[secIdx].slots} ${unit} terisi`;
+  }
   buildSidebar();
 }
 
@@ -293,8 +376,86 @@ function toDataUrl(file) {
   return new Promise(res => { const r=new FileReader(); r.onload=e=>res(e.target.result); r.readAsDataURL(file); });
 }
 
-// ── GENERATE DOCX ────────────────────────────────────────────────────────────
+// ── GENERATE FILE (DOCX/EXCEL) ───────────────────────────────────────────────
 async function generateDocx() {
+  const totalFilled = store.reduce((a,arr)=>a+arr.filter(Boolean).length,0);
+  if (!totalFilled) { showToast('Belum ada foto yang diupload!','err'); return; }
+
+  const btn = document.getElementById('dlBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Memproses...';
+
+  try {
+    if (fileType === 'xlsx') {
+      await generateExcel();
+    } else {
+      await generateDocxOld();
+    }
+  } catch(err) {
+    console.error(err);
+    showToast('❌ Error: '+err.message,'err');
+  }
+  const btn2 = document.getElementById('dlBtn');
+  btn2.disabled = false;
+  const ext = fileType === 'xlsx' ? '.xlsx' : '.docx';
+  btn2.innerHTML = `⬇ Download ${ext}`;
+}
+
+async function generateExcel() {
+  const workbook = new ExcelJS.Workbook();
+  const buffer = docxBuf;
+  
+  await workbook.xlsx.load(buffer);
+  const worksheet = workbook.getWorksheet(1);
+  
+  let ins = 0;
+  
+  SECS.forEach((sec, si) => {
+    const imgs = store[si] || [];
+    const rowIdx = sec.rowIndex + 1;
+    const colIndices = sec.colIndices;
+    
+    imgs.forEach((img, slotIdx) => {
+      if (!img) return;
+      
+      const colMap = [colIndices.eviden1, colIndices.eviden2, colIndices.eviden3];
+      const colIdx = colMap[slotIdx];
+      
+      if (colIdx < 0) return;
+      
+      const colLetter = XLSX.utils.encode_col(colIdx);
+      const cellRef = `${colLetter}${rowIdx}`;
+      
+      const base64Data = img.dataUrl.split(',')[1];
+      const imageType = img.type === 'image/png' ? 'png' : 'jpeg';
+      
+      const imageId = workbook.addImage({
+        base64: img.dataUrl,
+        extension: imageType
+      });
+      
+      worksheet.addImage(imageId, {
+        tl: { col: colIdx, row: rowIdx - 1 },
+        br: { col: colIdx + 1, row: rowIdx }
+      });
+      
+      ins++;
+    });
+  });
+  
+  const wbout = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = docxName.replace('.xlsx', '') + '_FOTO.xlsx';
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  showToast(`✅ ${ins} eviden berhasil disisipkan`, 'ok');
+}
+
+async function generateDocxOld() {
   const totalFilled = store.reduce((a,arr)=>a+arr.filter(Boolean).length,0);
   if (!totalFilled) { showToast('Belum ada foto yang diupload!','err'); return; }
 

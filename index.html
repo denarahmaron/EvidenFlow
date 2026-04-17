@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BAST Foto Automation</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -557,8 +557,7 @@
     <!-- TOP BAR -->
     <div class="topbar">
       <div class="brand">
-        📸 BAST Foto Auto <span>Eviden · Peruri-SPPG -</span
-        ><span>devdenar@gmail.com</span>
+        📸 BAST Foto Auto <span>Eviden</span>
       </div>
       <div class="topbar-right">
         <!-- Before upload -->
@@ -567,7 +566,7 @@
             class="upload-docx-btn"
             onclick="document.getElementById('docxFile').click()"
           >
-            📄 Upload Template .docx
+            📄 Upload Template (.docx / .xlsx)
           </button>
         </div>
         <!-- After upload -->
@@ -583,7 +582,7 @@
             ⬇ Download .docx
           </button>
         </div>
-        <input type="file" id="docxFile" accept=".docx" style="display: none" />
+        <input type="file" id="docxFile" accept=".docx,.xlsx" style="display: none" />
       </div>
     </div>
 
@@ -633,7 +632,7 @@
           <div class="dz-icon">📂</div>
           <div class="dz-title">Pilih atau Drop file .docx</div>
           <div class="dz-sub">
-            Format BAST Peruri-SPPG<br />Seksi & slot foto akan otomatis
+            Format BAST
             terdeteksi
           </div>
         </div>
@@ -682,6 +681,8 @@
     <div class="toast" id="toastEl"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
